@@ -144,11 +144,18 @@ func mockServer() {
         var script = try String(contentsOf:command,encoding:.utf8)
         check(script.contains("--no-daemon") && script.contains("keyring") && script.contains("'resume' '--all'"),"仅钥匙串及续聊参数")
         let fake = sandbox.appendingPathComponent("mock-cli")
+        let ready = sandbox.appendingPathComponent("mock-ready")
+        let release = sandbox.appendingPathComponent("mock-release")
         let shell = """
         #!/bin/zsh -f
         [[ "$CODEX_HOME" = \(quoted(local.home(b.id).path)) ]] || exit 10
         [[ "$PWD" = \(quoted(workspace.path)) ]] || exit 11
-        /bin/sleep 1
+        : > \(quoted(ready.path))
+        for i in {1..150}; do
+            [[ -f \(quoted(release.path)) ]] && exit 0
+            /bin/sleep 0.05
+        done
+        exit 12
         """
         try Data(shell.utf8).write(to:fake,options:.withoutOverwriting)
         try fm.setAttributes([.posixPermissions:0o700],ofItemAtPath:fake.path)
@@ -159,10 +166,15 @@ func mockServer() {
         shellTask.executableURL = URL(fileURLWithPath:"/bin/zsh")
         shellTask.arguments = ["-f",command.path]
         try shellTask.run()
-        try await Task.sleep(nanoseconds:350_000_000)
-        let locked = (try? Lease(local.lock)) == nil
+        for _ in 0..<200 {
+            if fm.fileExists(atPath:ready.path) || !shellTask.isRunning { break }
+            try await Task.sleep(nanoseconds:40_000_000)
+        }
+        let entered = fm.fileExists(atPath:ready.path)
+        let locked = entered && (try? Lease(local.lock)) == nil
+        try Data().write(to:release)
         shellTask.waitUntilExit()
-        print("mock exit",shellTask.terminationStatus,"locked",locked)
+        FileHandle.standardError.write(Data("mock exit \(shellTask.terminationStatus), ready \(entered), locked \(locked)\n".utf8))
         check(shellTask.terminationStatus == 0 && locked,"模拟终端启动、运行互斥、路径转义")
         check(!fm.fileExists(atPath:command.path) && !fm.fileExists(atPath:local.ticket.path),"一次性启动文件自动清理")
         try await defaults(sandbox)
