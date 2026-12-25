@@ -1,0 +1,10 @@
+* text=auto
+*.cs text eol=lf
+*.swift text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.ico binary
+*.icns binary
+*.command text eol=lf
