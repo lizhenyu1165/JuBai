@@ -149,7 +149,9 @@ func mockServer() {
         let shell = """
         #!/bin/zsh -f
         [[ "$CODEX_HOME" = \(quoted(local.home(b.id).path)) ]] || exit 10
-        [[ "$PWD" = \(quoted(workspace.path)) ]] || exit 11
+        # macOS can expose the same temporary directory under two absolute paths.
+        # Compare the real working directory, not the shell's spelling of PWD.
+        [[ . -ef \(quoted(workspace.path)) ]] || exit 11
         : > \(quoted(ready.path))
         for i in {1..150}; do
             [[ -f \(quoted(release.path)) ]] && exit 0
