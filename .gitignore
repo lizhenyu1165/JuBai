@@ -35,3 +35,4 @@ preferences-v2.txt
 *.pem
 *.key
 *.mobileprovision
+/dist/
