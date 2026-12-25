@@ -1,4 +1,26 @@
-# 在 Windows 上构建橘白
+# 在 Windows 上使用橘白
+
+适用于 Windows 10 或 11 x64，需有 .NET Framework 4.8 和受支持的 Microsoft Store 版官方桌面应用。
+
+- **[安装版](https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/JuBai-2.3.0-Windows-x64-Setup.exe)** 适合日常使用。关闭旧版橘白，运行安装向导，完成后从开始菜单打开「橘白」。默认安装到当前用户目录，可在系统的「已安装的应用」中卸载。
+- **[便携版](https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/JuBai-2.3.0-Windows-x64-Portable.zip)** 解压压缩包，在解压后的文件夹里运行 `橘白.exe`。不注册安装项。登录和备份仍按 Windows 用户存放。
+
+两个版本选一个即可。程序和安装包目前未做发布者签名，Windows 可能提示或阻止运行。请核实来源及[校验值](https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/SHA256SUMS.txt)。卸载程序不会删除已保存的登录和历史备份。
+
+[第一次使用](#第一次使用) · [找回上次的工作](#找回上次的工作)
+
+## 核对下载文件
+
+打开下载文件所在的文件夹，在这里启动 PowerShell。根据你下载的版本，选择对应的一行运行。
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\JuBai-2.3.0-Windows-x64-Setup.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\JuBai-2.3.0-Windows-x64-Portable.zip'
+```
+
+把结果与发布页 `SHA256SUMS.txt` 里同名文件的值比较，字母大小写不影响结果。如果数值不同，请勿运行。校验值用于比对文件内容，不能替代发布者签名。
+
+## 从源码构建（可选）
 
 需要 64 位 Windows、.NET Framework 4.8 和 PowerShell。实际切换依赖 Microsoft Store 安装的 OpenAI.Codex 桌面应用，以及它随附的 Codex 客户端。构建和模拟测试不需要登录。
 

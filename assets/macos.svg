@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 88" width="320" height="88" role="img" aria-label="Download macOS Apple silicon  ·  DMG">
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#BFF6EF"/><stop offset="1" stop-color="#72D5CB"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="318" height="86" rx="19" fill="url(#surface)" stroke="#72D5CB" stroke-width="1.6"/>
+  <path d="M20 2H300" stroke="white" opacity=".35" stroke-linecap="round"/>
+  <g transform="translate(23 28)" color="#092F33"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="2" y="2" width="32" height="23" rx="3"/><path d="M2 19h32M14 25l-1 6h10l-1-6M9 31h18"/></g></g>
+  <g font-family="Segoe UI,Helvetica,Arial,sans-serif">
+    <text x="77" y="41" font-weight="700" font-size="25" fill="#092F33" letter-spacing="-.5">macOS</text>
+    <text x="78" y="64" font-weight="500" font-size="15" fill="#174A4B">Apple silicon  ·  DMG</text>
+  </g>
+  <circle cx="278" cy="44" r="21" fill="#092F33" opacity=".09"/>
+  <path d="M278 33v15m-6-6 6 6 6-6m-15 8v4h18v-4" stroke="#092F33" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

@@ -1,4 +1,24 @@
-# 在 macOS 上构建橘白
+# 在 macOS 上使用橘白
+
+**[下载橘白 2.3.0 · Mac 磁盘映像](https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/JuBai-2.3.0-macOS-arm64.dmg)**
+
+适用于 Apple 芯片的 Mac，系统需为 macOS 14 或更高版本。打开下载的 DMG，把「橘白」拖到「应用程序」，弹出磁盘映像，再从「应用程序」打开橘白。更新时请先退出旧版橘白。
+
+当前版本仅有本地签名，未通过 Apple 开发者身份签名和公证。系统可能阻止运行。请先核对下载来源和[校验值](https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/SHA256SUMS.txt)。如设备策略不允许运行，请遵守设备管理要求。
+
+[第一次使用](#第一次使用) · [接着工作](#接着工作)
+
+## 核对下载文件
+
+在终端切换到下载目录，运行以下命令。
+
+```bash
+shasum -a 256 JuBai-2.3.0-macOS-arm64.dmg
+```
+
+将结果与发布页 `SHA256SUMS.txt` 里同名文件的值比较。若不一致，请勿打开。校验值可用于比对文件内容，不能替代开发者身份签名或 Apple 公证。
+
+## 从源码构建（可选）
 
 当前构建脚本面向 **Apple 芯片、macOS 14 及以上版本**，需要包含 Swift 编译器的 Xcode 命令行工具。使用切换功能需要受支持的官方桌面应用，放在「应用程序」文件夹中。
 

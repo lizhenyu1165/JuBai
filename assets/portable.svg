@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 88" width="320" height="88" role="img" aria-label="Download Portable Windows x64  ·  ZIP">
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#1B4147"/><stop offset="1" stop-color="#09262E"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="318" height="86" rx="19" fill="url(#surface)" stroke="#52767A" stroke-width="1.6"/>
+  <path d="M20 2H300" stroke="white" opacity=".35" stroke-linecap="round"/>
+  <g transform="translate(23 28)" color="#FFF5DE"><g stroke="currentColor" fill="none" stroke-width="2.5" stroke-linejoin="round"><rect x="3" y="1" width="29" height="31" rx="5"/><path d="M15 2v4h5v4h-5v4h5v4h-5"/><rect x="14" y="19" width="7" height="7" rx="2"/></g></g>
+  <g font-family="Segoe UI,Helvetica,Arial,sans-serif">
+    <text x="77" y="41" font-weight="700" font-size="25" fill="#FFF5DE" letter-spacing="-.5">Portable</text>
+    <text x="78" y="64" font-weight="500" font-size="15" fill="#A9DCD8">Windows x64  ·  ZIP</text>
+  </g>
+  <circle cx="278" cy="44" r="21" fill="#FFF5DE" opacity=".09"/>
+  <path d="M278 33v15m-6-6 6 6 6-6m-15 8v4h18v-4" stroke="#FFF5DE" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
