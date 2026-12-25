@@ -3,6 +3,11 @@ set -euo pipefail
 cd "${0:A:h:h}"
 # The Swift compiler explicitly targets arm64. Native tests use the host CPU.
 [[ "$(uname -s)" == Darwin ]]
+# Give all test subprocesses one physical path, outside macOS's /var aliases.
+if [[ -n "${RUNNER_TEMP:-}" ]]; then
+    export TMPDIR="$(cd -P "$RUNNER_TEMP" && pwd -P)/"
+    export NSUnbufferedIO=YES
+fi
 zsh macos/test.command
 scratch="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/jubai-release.XXXXXXXX")"
 mkdir -p "$scratch/disk" "$scratch/mount" dist
