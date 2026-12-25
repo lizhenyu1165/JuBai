@@ -1,7 +1,8 @@
 #!/bin/zsh -f
 set -euo pipefail
 cd "${0:A:h:h}"
-[[ "$(uname -m)" == arm64 ]]
+# The Swift compiler explicitly targets arm64. Native tests use the host CPU.
+[[ "$(uname -s)" == Darwin ]]
 zsh macos/test.command
 scratch="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/jubai-release.XXXXXXXX")"
 mkdir -p "$scratch/disk" "$scratch/mount" dist

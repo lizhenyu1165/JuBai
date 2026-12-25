@@ -2,6 +2,14 @@ name: Package JuBai
 on:
   workflow_dispatch:
     inputs:
+      mac_runner:
+        description: macOS build host (the target is always Apple silicon)
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-15-intel
+          - macos-26-intel
       publish:
         description: Attach verified packages to the existing v2.3.0 release
         type: boolean
@@ -15,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, macos-26]
+        os: [windows-2025, "${{ inputs.mac_runner }}"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
