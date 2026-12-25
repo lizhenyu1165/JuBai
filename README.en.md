@@ -1,10 +1,10 @@
 <p align="center">
-  <img width="100%" src="assets/jubai.png" alt="JuBai · Two cups of tea, one keyboard, and a rainy night">
+  <img width="100%" src="assets/jubai.png" alt="JuBai · An orange cat and a white rabbit sharing a laptop">
 </p>
 
-<h1 align="center">Switch accounts. Pick up the thread.</h1>
+<h1 align="center">JuBai · One-click Codex account switching</h1>
 
-<p align="center">JuBai · A local Codex account switcher for Windows and macOS</p>
+<p align="center">Manage multiple accounts on Windows and macOS. Keep your projects and resume local conversations.</p>
 
 <p align="center">
   <a href="https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/JuBai-2.3.0-Windows-x64-Setup.exe"><img width="31%" src="assets/windows.svg" alt="Download Windows x64 installer"></a>&#160;
@@ -16,41 +16,38 @@
   <a href="https://github.com/lizhenyu1165/JuBai/releases/tag/v2.3.0">v2.3.0</a>　·　<a href="https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/SHA256SUMS.txt">SHA-256</a>　·　<a href="docs/windows.md">Windows guide</a>　·　<a href="docs/macos.md">Mac guide</a>　·　<a href="README.md">简体中文</a>
 </p>
 
-## Two cups of tea. One keyboard.
+## What JuBai does
 
-One person wraps up for the day. The other sits down, ready to try one more idea from last night’s conversation.
+- **Switch accounts in one click.** JuBai detects the current local account on launch. While a saved login is valid, select **切换** (Switch) to use it without signing in again.
+- **Reopen Codex automatically.** If Codex is running, JuBai asks it to quit normally and reopens it after a successful switch. If Codex is closed, it stays closed and you get a confirmation.
+- **Resume local conversations.** Projects and local sessions stay in place. No copying or importing is required. Open the session list in **设置** (Settings) and choose a thread your current account can access.
+- **Back up sessions before each switch.** JuBai keeps the three most recent backups. You can also create a backup manually and check that it’s readable.
+- **Recover from a failed switch.** JuBai verifies the target account. If verification fails and no other process has changed the login file, JuBai tries to restore the previous login.
 
-Pick your avatar and click **切换** (Switch). JuBai keeps sign-ins separate and leaves your project folders and local history in place. If a thread is available on this computer and your account has access, you can pick up where you left off.
+Give each account a photo and a nickname. An optional **three-second countdown** lets you cancel if you picked the wrong account.
 
-### As you left it
+## Download and install
 
-**Codex was open?** JuBai asks it to quit normally. Once it exits, JuBai backs up local sessions, switches accounts, verifies the login and reopens Codex. You handle any save prompts. A refused quit request or a busy terminal stops the switch.
+| Download | Requirements | Installation |
+| --- | --- | --- |
+| [Windows installer](https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/JuBai-2.3.0-Windows-x64-Setup.exe) | Windows 10 / 11 x64 | Run the installer. No administrator privileges required. |
+| [Windows portable ZIP](https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/JuBai-2.3.0-Windows-x64-Portable.zip) | Windows 10 / 11 x64 | Extract the ZIP and run `橘白.exe`. |
+| [Mac disk image](https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/JuBai-2.3.0-macOS-arm64.dmg) | macOS 14 or later, Apple silicon | Open the DMG and drag **橘白** to Applications. |
 
-**Codex was closed?** It stays closed. You get a confirmation, and that’s it.
+Install a supported official Codex desktop app first. Windows requires the Microsoft Store package and .NET Framework 4.8. Windows builds are unsigned. The Mac app is ad hoc signed and has not been notarized by Apple. Your system may warn or block launch.
 
-### The little things
+## First switch
 
-| When… | JuBai can help |
-| --- | --- |
-| Two emails look almost identical | Add a local nickname and a photo to each account. |
-| You click too quickly | Enable a three-second countdown in Settings to give yourself time to cancel. |
-| You need an earlier thread | Open the local session list from Settings. JuBai keeps the three most recent backups. |
-| Verification fails | JuBai checks whether it can safely restore the original login. If another process has changed it, JuBai stops and asks you to check. |
+The interface is in Simplified Chinese.
 
-## Download JuBai
+1. Open JuBai, check the email address and save the current login if prompted.
+2. Select **添加账号** (Add account) and let the account owner sign in through the browser.
+3. Save your work and click **切换** next to the account you want. JuBai stops if Codex refuses to quit or a terminal or editor extension is still using it.
 
-**[Windows installer](https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/JuBai-2.3.0-Windows-x64-Setup.exe)** · Install for the current user and launch **橘白** from Start. No administrator privileges required.
-
-**[macOS disk image](https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/JuBai-2.3.0-macOS-arm64.dmg)** · On Apple silicon with macOS 14 or later, open the DMG and drag **橘白** to Applications.
-
-**[Windows portable ZIP](https://github.com/lizhenyu1165/JuBai/releases/download/v2.3.0/JuBai-2.3.0-Windows-x64-Portable.zip)** · Extract the archive and run `橘白.exe`. Login records and backups still live in your local user profile.
-
-Both Windows packages target x64 and require .NET Framework 4.8 and the supported Microsoft Store desktop package. The Mac version requires a compatible official desktop app. The Windows builds are unsigned. The macOS app is ad hoc signed and has not been notarized by Apple. Your system may warn or block launch.
-
-The interface is in Simplified Chinese. Check the email shown when you first open JuBai. Save the current login if prompted. Select **添加账号** (Add account) and let the account owner sign in through the browser. Save your work before switching.
-
-> [!NOTE]
-> JuBai manages local sign-ins. It cannot merge cloud accounts or sync computers. Confirm your account and workspace in the official app before sending messages. Only resume conversations you have permission to share. Windows session ZIPs are unencrypted. The default macOS backups are encrypted. Keep both login files and backups private.
+> [!IMPORTANT]
+> Only clients that share the same local login switch together. Confirm the account and workspace in the profile menu before sending messages. JuBai cannot merge cloud accounts or sync chats across computers.
+>
+> Resuming a conversation may send earlier messages to the active workspace. Only share content you have permission to share. Windows session ZIPs are unencrypted. The default Mac backups are encrypted.
 
 ---
 
