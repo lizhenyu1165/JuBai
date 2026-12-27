@@ -123,6 +123,8 @@ partial class Program {
                 Say(i+" 秒后切换至 "+target+"。按 Esc 可取消。");
                 await Task.Delay(1000,token);
             }
+            Say("正在检查备份空间…");
+            await Task.Run(()=>engine.Preflight());
             Say("正在核对本机登录…");
             string result=await Task.Run(()=>new SwitchFlow(app).Execute(original,expected,item.Key,target,
                 ()=>engine.Switch(item.Key,Update,token,expected),Update,token));
@@ -173,7 +175,7 @@ partial class Program {
         },true);
         B("Backup").Click+=(s,e)=>Run("正在检查应用状态…",async token=>{
             await AwaitIdle("备份",token);
-            string file=await Task.Run(()=>engine.Backup(Update,token));return "已生成会话备份  "+Path.GetFileName(file);
+            await Task.Run(()=>engine.Backup(Update,token));return "压缩增量备份已就绪。未变化的内容已复用。";
         },true);
         w.Closing+=(s,e)=>{if(busy){e.Cancel=true;if(stop!=null)stop.Cancel();Say("正在结束操作，请稍后关闭。");}};
         w.Loaded+=(s,e)=>Reload();

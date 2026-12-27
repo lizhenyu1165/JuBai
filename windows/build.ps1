@@ -22,7 +22,7 @@ try {
         '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll',
         '/r:System.Xaml.dll', "/r:$fx\WPF\WindowsBase.dll",
         "/r:$fx\WPF\PresentationFramework.dll", "/r:$fx\WPF\PresentationCore.dll",
-        'Engine.cs', 'Desktop.cs', 'Program.cs', 'Dashboard.cs'
+        'Engine.cs', 'Incremental.cs', 'Desktop.cs', 'Program.cs', 'Dashboard.cs'
     )
     Write-Host "Built $app"
 } finally {
@@ -33,7 +33,7 @@ if ($Test) {
     Push-Location -LiteralPath $out
     try {
         Invoke-Compiler @('/out:Fake.exe', '..\tests\Fake.cs')
-        foreach ($name in @('Test','FlowTest','Integration')) {
+        foreach ($name in @('Test','IncrementalTest','FlowTest','Integration')) {
             Invoke-Compiler @("/out:$name.exe", '/r:橘白.exe', '/r:System.IO.Compression.dll',
                 '/r:System.IO.Compression.FileSystem.dll', "..\tests\$name.cs")
             & ".\$name.exe"

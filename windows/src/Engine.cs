@@ -12,8 +12,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Management;
-[assembly:System.Reflection.AssemblyVersion("2.3.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("2.3.0.0")]
+[assembly:System.Reflection.AssemblyVersion("2.4.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("2.4.0.0")]
 [assembly:System.Reflection.AssemblyProduct("橘白")]
 [assembly:System.Reflection.AssemblyTitle("橘白")]
 
@@ -24,7 +24,7 @@ public class Profile {
     public byte[] Data;
     public void Clear(){ if(Data!=null) Array.Clear(Data,0,Data.Length); Data=null; }
 }
-public class Engine {
+public partial class Engine {
     public readonly string Home, Root, Vault, Backups, Auth;
     string cli;
     static readonly Encoding Utf8=new UTF8Encoding(false,true);
@@ -109,7 +109,7 @@ public class Engine {
     public virtual Profile Identify(string home) {
         using(var p=RunCli(home,"app-server --listen stdio://")){
             try{
-                Rpc(p,1,"initialize",new {clientInfo=new {name="local_account_switcher",version="2.3.0"},capabilities=new {experimentalApi=true}});
+                Rpc(p,1,"initialize",new {clientInfo=new {name="local_account_switcher",version="2.4.0"},capabilities=new {experimentalApi=true}});
                 p.StandardInput.WriteLine("{\"method\":\"initialized\"}");p.StandardInput.Flush();
                 var list=Rpc(p,2,"accountSession/list",new {refreshWorkspaceMetadata=false});
                 var sessions=(System.Collections.IEnumerable)list["sessions"];
@@ -132,7 +132,7 @@ public class Engine {
     public string ReadPlan(Profile current){
         using(var p=RunCli(Home,"app-server --listen stdio://")){
             try{
-                Rpc(p,1,"initialize",new {clientInfo=new {name="local_account_switcher",version="2.3.0"},capabilities=new {experimentalApi=true}},5500);
+                Rpc(p,1,"initialize",new {clientInfo=new {name="local_account_switcher",version="2.4.0"},capabilities=new {experimentalApi=true}},5500);
                 p.StandardInput.WriteLine("{\"method\":\"initialized\"}");p.StandardInput.Flush();
                 var result=Rpc(p,2,"account/read",new {refreshToken=false},7500);
                 var account=result["account"] as Dictionary<string,object>;
@@ -343,13 +343,10 @@ public class Engine {
             }
         }
     }
-    public FileInfo[] Archives(){
-        PlainPath(Backups);
-        return Directory.GetFiles(Backups,"Codex-*.zip").Where(x=>System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(x),@"^Codex-\d{8}-\d{6}-\d{3}\.zip$")).Select(f=>new FileInfo(f)).OrderByDescending(f=>f.Name).ToArray();
-    }
     public int CheckArchive(FileInfo f,Action<string> status,CancellationToken token){
         if(!Archives().Any(x=>x.FullName==f.FullName))throw new Notice("此备份已更新，请刷新列表。");
         PlainPath(f.FullName);
+        if(IndexName.IsMatch(f.Name))return Replay(f,status,token,null);
         using(var zip=ZipFile.OpenRead(f.FullName)){
             if(zip.Entries.Count==0)throw new InvalidDataException();
             var buf=new byte[1024*256];int prev=-1;
@@ -371,45 +368,6 @@ public class Engine {
             }
             return zip.Entries.Count;
         }
-    }
-    public string Backup(Action<string> status,CancellationToken cancel){
-        cancel.ThrowIfCancellationRequested();EnsureIdle();PlainPath(Home);PlainPath(Backups);
-        var files=Files().Distinct().OrderBy(x=>x).Select(x=>new FileInfo(x)).ToList();
-        if(files.Count==0)throw new Notice("没有找到会话数据，请确认 Codex 数据目录。");
-        long total=files.Sum(x=>x.Length), done=0;
-        var times=files.Select(x=>x.LastWriteTimeUtc).ToArray();
-        string final=Path.Combine(Backups,"Codex-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".zip");
-        string tmp=final+".part";
-        try{
-            using(var archive=ZipFile.Open(tmp,ZipArchiveMode.Create)){
-                var buf=new byte[1024*1024];int prev=-1;
-                foreach(var f in files){
-                    var entry=archive.CreateEntry(f.FullName.Substring(Home.Length+1).Replace('\\','/'),CompressionLevel.Fastest);
-                    entry.LastWriteTime=f.LastWriteTime;
-                    using(var src=f.Open(FileMode.Open,FileAccess.Read,FileShare.Read))
-                    using(var dest=entry.Open()){
-                        int n;
-                        while((n=src.Read(buf,0,buf.Length))>0){
-                            cancel.ThrowIfCancellationRequested();
-                            dest.Write(buf,0,n);done+=n;
-                            int percent=(int)(100*done/Math.Max(1,total));
-                            if(prev!=percent){status("正在备份会话与索引   "+percent+"%");prev=percent;}
-                        }
-                    }
-                }
-            }
-            cancel.ThrowIfCancellationRequested();
-            EnsureIdle();
-            if(!files.Select(x=>x.FullName).SequenceEqual(Files().Distinct().OrderBy(x=>x)) || files.Where((x,i)=>File.GetLastWriteTimeUtc(x.FullName)!=times[i]).Any())throw new Notice("备份期间会话数据有更新，请完全退出 Codex 后重试。");
-            using(var check=ZipFile.OpenRead(tmp)){
-                if(check.Entries.Count!=files.Count || check.Entries.Sum(e=>e.Length)!=total)throw new Notice("备份大小校验失败，已停止。");
-            }
-            cancel.ThrowIfCancellationRequested();EnsureIdle();File.Move(tmp,final);
-            foreach(var old in Archives().Where(f=>f.FullName!=final).Skip(2)){
-                try{PlainPath(old.FullName);File.Delete(old.FullName);}catch(IOException){}catch(UnauthorizedAccessException){}
-            }
-            return final;
-        }finally{if(File.Exists(tmp))File.Delete(tmp);}
     }
     public void Switch(string key,Action<string> status,CancellationToken cancel,string expected=null){
         cancel.ThrowIfCancellationRequested();EnsureIdle();PlainPath(Root);PlainPath(Vault);PlainPath(Home);

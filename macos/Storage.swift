@@ -24,6 +24,7 @@ struct FileTag: Equatable, Codable {
 }
 func privateFile(_ url: URL) throws -> FileHandle {
     let fd = open(url.path,O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC,0o600)
+    if fd < 0 && errno == ENOSPC { throw HistoryStore.lowSpace }
     guard fd >= 0 else { throw Issue("无法创建私有临时文件，请检查磁盘与目录权限。") }
     return FileHandle(fileDescriptor:fd,closeOnDealloc:true)
 }

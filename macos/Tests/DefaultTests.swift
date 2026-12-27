@@ -135,6 +135,20 @@ extension Tests {
         try intact.write(to:chunk)
         check((try? HistoryStore.checkSpace(10)) == nil && HistoryStore.diskFull(NSError(domain:NSPOSIXErrorDomain,code:Int(ENOSPC))),"低空间预检和写满磁盘明确提示")
         check(try history.list().count == 3,"仅保留三份增量快照")
+        // Preserve a genuine, single-file v2 fixture beside the shared store.
+        let legacyURL = history.directory.appendingPathComponent("Codex-1798171200-"+UUID().uuidString+".cs2")
+        let prefix = Data(UUID().uuidString.utf8)
+        var legacyData = prefix
+        let entries = [HistoryStore.Entry(name:"history.jsonl",size:Int64(text.count))]
+        for (n,raw) in [try JSONEncoder().encode(entries),text].enumerated() {
+            let frame = try AES.GCM.seal(raw,using:key,authenticating:prefix+Data(String(n).utf8)).combined!
+            var length = UInt32(frame.count).bigEndian
+            legacyData += withUnsafeBytes(of:&length) { Data($0) }
+            legacyData += frame
+        }
+        try legacyData.write(to:legacyURL)
+        check(try history.list().contains(legacyURL) && history.verify(legacyURL,key:key,progress:{_ in}) == 1,"旧版独立加密备份仍可校验")
+        try text.write(to:session)
         let originalHistory = try history.catalog()
         func identity() throws ->String {
             let value = try Cache.read(file)

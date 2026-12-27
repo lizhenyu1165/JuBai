@@ -51,17 +51,24 @@ class Tests{
     Check(File.ReadAllText(t.Auth)==a1,"B to A");
     t.Switch(b.Key,s=>{},CancellationToken.None);
     Check(File.ReadAllText(t.Auth).Contains("fakeB-refreshed"),"latest login cached");
-    Check(Directory.GetFiles(t.Backups).Length==3,"three rotating backups");
-    using(var zip=ZipFile.OpenRead(Directory.GetFiles(t.Backups)[0])){
+    Check(t.Archives().Length==1,"identical history reuses snapshot");
+    string copy=Path.Combine(root,"export.zip");
+    t.Export(t.Archives()[0],copy,s=>{},CancellationToken.None);
+    using(var zip=ZipFile.OpenRead(copy)){
        Check(zip.Entries.Count==4&&zip.GetEntry("auth.json")==null&&zip.GetEntry("config.toml")==null&&zip.GetEntry("thread_history_1.sqlite-wal")!=null,"history only, preserves WAL");
        using(var r=new StreamReader(zip.GetEntry("sessions/2026/trace.jsonl.zst").Open()))Check(r.ReadToEnd()=="compressed","compressed session byte preservation");
     }
         Check(t.CheckArchive(t.Archives()[0],s=>{},CancellationToken.None)==4,"read full archive");
     try{t.CheckArchive(t.Archives()[0],s=>{},new CancellationToken(true));throw new Exception();}catch(OperationCanceledException){}
-    Check(t.Archives().Length==3,"cancel read check keeps files");
-    File.WriteAllText(t.Archives()[1].FullName,"invalid");
-    try{t.CheckArchive(t.Archives()[1],s=>{},CancellationToken.None);throw new Exception();}catch(InvalidDataException){}
-    Console.WriteLine("PASS reject invalid ZIP");
+    Check(t.Archives().Length==1,"cancel read check keeps files");
+    for(int i=0;i<4;i++){
+        File.AppendAllText(Path.Combine(home,"session_index.jsonl"),"update");
+        t.Backup(s=>{},CancellationToken.None);
+    }
+    Check(t.Archives().Length==3,"three rotating snapshots");
+    var broken=t.Archives()[1]; File.WriteAllText(broken.FullName,"invalid");
+    try{t.CheckArchive(broken,s=>{},CancellationToken.None);throw new Exception();}catch(InvalidDataException){}
+    Console.WriteLine("PASS reject invalid manifest");
     t.Forget(a.Key);Check(t.Saved().Single().Key==b.Key,"forget only selected local profile");
  }
 }

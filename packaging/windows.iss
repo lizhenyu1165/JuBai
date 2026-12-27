@@ -1,5 +1,5 @@
 ﻿#define Product "橘白"
-#define Version "2.3.0"
+#define Version "2.4.0"
 [Setup]
 AppId={{67AF0DD8-57C9-45ED-9DB2-90E35947B685}
 AppName={#Product}

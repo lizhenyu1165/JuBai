@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="橘白  ·  2.3" Width="628" Height="464" MinWidth="530" MinHeight="464" Background="#F6F8F7" FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#21342E" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="橘白  ·  2.4" Width="628" Height="464" MinWidth="530" MinHeight="464" Background="#F6F8F7" FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#21342E" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
 <Window.Resources>
  <Style TargetType="CheckBox">
   <Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -88,9 +88,9 @@
    </Grid>
   </Grid>
  <Grid Grid.Row="1" Name="ArchivePane" Visibility="Collapsed"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
- <Border Style="{StaticResource card}"><DockPanel><Button Name="Backup" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource primary}" Content="立即备份"/><StackPanel><TextBlock Name="Total" Style="{StaticResource title}"/><TextBlock Style="{StaticResource small}" Margin="0,5,8,0" Text="切换前自动备份，保留最近 3 份。"/></StackPanel></DockPanel></Border>
+ <Border Style="{StaticResource card}"><DockPanel><Button Name="Backup" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource primary}" Content="立即备份"/><StackPanel><TextBlock Name="Total" Style="{StaticResource title}"/><TextBlock Style="{StaticResource small}" Margin="0,5,8,0" Text="压缩增量备份保留最近 3 次变化，旧 ZIP 另存。"/></StackPanel></DockPanel></Border>
  <ScrollViewer Grid.Row="1" Margin="0,13,0,10" VerticalScrollBarVisibility="Auto"><StackPanel Name="ArchivesList"/></ScrollViewer>
- <DockPanel Grid.Row="2"><Button Name="OpenBackups" DockPanel.Dock="Right" Content="打开备份目录" VerticalAlignment="Center" Margin="16,0,0,0"/><TextBlock Style="{StaticResource small}" Text="备份仅含会话数据，未加密。请妥善保存。"/></DockPanel></Grid>
+ <DockPanel Grid.Row="2"><Button Name="OpenBackups" DockPanel.Dock="Right" Content="打开备份目录" VerticalAlignment="Center" Margin="16,0,0,0"/><TextBlock Style="{StaticResource small}" Text="备份未加密，请保留整个目录。单份可导出 ZIP。"/></DockPanel></Grid>
  <ScrollViewer Name="SettingsPane" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><StackPanel>
  <Border Style="{StaticResource card}"><StackPanel>
  <TextBlock FontWeight="SemiBold" Text="切换后保持原来的打开状态"/>
@@ -105,7 +105,7 @@
   <DockPanel><Button Name="History" DockPanel.Dock="Right" Content="继续旧对话" Margin="8,0,0,0"/><Button Name="OpenCli" DockPanel.Dock="Right" Content="打开终端"/><TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="更多操作"/></DockPanel>
  </StackPanel></Border>
  <TextBlock Style="{StaticResource small}" Margin="3,14,3,0" Text="橘白显示本机 Codex 的登录记录。如果应用单独登录，请在头像菜单核对或切换账号。"/>
- <TextBlock Style="{StaticResource small}" Margin="3,5,3,0" Text="橘白 2.3  ·  Windows"/>
+ <TextBlock Style="{StaticResource small}" Margin="3,5,3,0" Text="橘白 2.4  ·  Windows"/>
  </StackPanel></ScrollViewer>
  <Border Grid.Row="2" Name="NoticeBar" Style="{StaticResource card}" Padding="14,9" Margin="0,10,0,0" Visibility="Collapsed">
  <DockPanel><Button Name="Cancel" DockPanel.Dock="Right" Content="取消" Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0"/>

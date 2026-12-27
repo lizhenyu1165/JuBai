@@ -5,13 +5,13 @@ on:
       mac_runner:
         description: macOS build host (the target is always Apple silicon)
         type: choice
-        default: macos-26
+        default: macos-26-intel
         options:
           - macos-26
           - macos-15-intel
           - macos-26-intel
       publish:
-        description: Attach verified packages to the existing v2.3.0 release
+        description: Attach verified packages to the v2.4.0 draft release
         type: boolean
         default: false
 permissions:
@@ -62,8 +62,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          files=(JuBai-2.3.0-Windows-x64-Setup.exe JuBai-2.3.0-Windows-x64-Portable.zip JuBai-2.3.0-macOS-arm64.dmg)
+          files=(JuBai-2.4.0-Windows-x64-Setup.exe JuBai-2.4.0-Windows-x64-Portable.zip JuBai-2.4.0-macOS-arm64.dmg)
           for f in "${files[@]}"; do test -s "$f" && test ! -L "$f" || exit 1; done
-          unzip -t JuBai-2.3.0-Windows-x64-Portable.zip
+          unzip -t JuBai-2.4.0-Windows-x64-Portable.zip
           sha256sum "${files[@]}" | tee SHA256SUMS.txt
-          gh release upload v2.3.0 "${files[@]}" SHA256SUMS.txt
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/v2.4.0" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh release view v2.4.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v2.4.0 "${files[@]}" SHA256SUMS.txt

@@ -203,6 +203,9 @@ extension HistoryStore {
         let state = Snapshot(files:records,objects:objects)
         func stable() throws {
             try Task.checkCancellation(); try idle()
+            for (id,stamp) in objects {
+                guard (try? FileTag(object(id))) == stamp else { throw Self.damaged }
+            }
             guard try catalog() == files else { throw Issue("历史文件在备份期间发生变化。请退出客户端后重试。") }
             try Task.checkCancellation()
         }

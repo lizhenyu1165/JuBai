@@ -215,9 +215,9 @@ partial class Program {
 
     void DrawBackups(){
         var files=engine.Archives();
-        T("LastArchive").Text=files.Length==0?"切换前自动备份，保留最近 3 份。":"最近备份  "+files[0].LastWriteTime.ToString("MM/dd HH:mm");
+        T("LastArchive").Text=files.Length==0?"自动压缩增量备份，保留最近 3 次变化。":"最近备份  "+files[0].LastWriteTime.ToString("MM/dd HH:mm");
         var list=(StackPanel)w.FindName("ArchivesList");list.Children.Clear();
-        T("Total").Text=files.Length==0?"还没有本地备份":files.Length+" 份备份   ·   "+Size(files.Sum(f=>f.Length));
+        T("Total").Text=files.Length==0?"还没有本地备份":files.Length+" 份备份   ·   "+Size(engine.StoredBytes());
         if(files.Length==0)list.Children.Add(Details("首次切换前会自动备份","也可以完全退出 ChatGPT 和 Codex 后，点击「立即备份」。"));
         foreach(var f in files){
             var row=new DockPanel();
@@ -226,11 +226,24 @@ partial class Program {
                 int count=await Task.Run(()=>engine.CheckArchive(f,Update,token));
                 return "检查完成，已成功读取 "+count+" 个文件。未修改任何会话。";
             },true);
+            if(f.Extension==".jb3"){
+                var export=Act("导出 ZIP");Right(row,export);
+                export.Click+=(s,e)=>{
+                    var dialog=new Microsoft.Win32.SaveFileDialog{Filter="ZIP 压缩包|*.zip",FileName="JuBai-"+f.LastWriteTime.ToString("yyyyMMdd-HHmmss")+".zip",Title="导出未加密的会话副本，请选择新文件"};
+                    if(dialog.ShowDialog(w)!=true)return;
+                    string path=dialog.FileName;
+                    if(File.Exists(path)){Say("请使用新的文件名，已有文件不会被覆盖。",true);return;}
+                    Run("正在导出…",async token=>{
+                        await Task.Run(()=>engine.Export(f,path,Update,token));
+                        return "已导出独立 ZIP。文件未加密，请妥善保管。";
+                    },true);
+                };
+            }
             var folder=Act("定位");Right(row,folder);folder.Click+=(s,e)=>{
                 try{Engine.PlainPath(f.FullName);Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"),"/select,\""+f.FullName+"\""){UseShellExecute=false});}
                 catch(Exception ex){Say(Explain(ex),true);}
             };
-            row.Children.Add(Details(f.LastWriteTime.ToString("yyyy.MM.dd    HH:mm:ss")+(f==files[0]?"     最新":""),Size(f.Length)+"   ·   "+f.Name));
+            row.Children.Add(Details(f.LastWriteTime.ToString("yyyy.MM.dd    HH:mm:ss")+(f==files[0]?"     最新":""),f.Extension==".jb3"?"增量快照 · 共享压缩分块":"旧版 ZIP · "+Size(f.Length)));
             list.Children.Add(Card(row));
         }
     }
