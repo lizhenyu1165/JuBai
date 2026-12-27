@@ -2,7 +2,7 @@ import Foundation
 import Security
 import CryptoKit
 
-struct FileTag: Equatable {
+struct FileTag: Equatable, Codable {
     let inode: UInt64, size: Int64, sec: Int, ns: Int
     init(_ s: stat) throws {
         guard s.st_uid == getuid(), (s.st_mode & S_IFMT) == S_IFREG, s.st_nlink == 1 else { throw Issue("存在链接、目录或非本人文件，已停止。") }
@@ -144,59 +144,19 @@ struct HistoryStore {
         guard fm.fileExists(atPath:directory.path) else { return [] }
         guard directory.path == directory.resolvingSymlinksInPath().path else { throw Issue("备份目录异常。") }
         return try fm.contentsOfDirectory(at:directory,includingPropertiesForKeys:nil).filter {
-            $0.lastPathComponent.range(of:#"^Codex-[0-9]{10,}-[0-9A-F-]{36}\.cs2$"#,options:.regularExpression) != nil && (try? FileTag($0)) != nil
-        }.sorted{$0.lastPathComponent > $1.lastPathComponent}
+            $0.lastPathComponent.range(of:#"^Codex-[0-9]{10,}-[0-9A-F-]{36}\.cs[23]$"#,options:.regularExpression) != nil && (try? FileTag($0)) != nil
+        }.sorted { a,b in
+            let x = try? FileTag(a), y = try? FileTag(b)
+            if x?.sec != y?.sec { return (x?.sec ?? 0) > (y?.sec ?? 0) }
+            return (x?.ns ?? 0) > (y?.ns ?? 0)
+        }
     }
     struct Entry: Codable { let name: String; let size:Int64 }
     // Each frame authenticates its archive identifier and sequence number.
     static let block = 1024*1024
-    func write(key:SymmetricKey,idle:() throws -> Void,progress:(Double)->Void) throws -> URL {
-        try idle(); try Task.checkCancellation()
-        let files = try catalog()
-        guard !files.isEmpty else { throw Issue("当前目录没有可备份的会话或索引，已停止切换。") }
-        let total = files.reduce(Int64(0)){$0+$1.tag.size}
-        try Local(root:directory).prepare(directory)
-        let name = "Codex-\(Int(Date().timeIntervalSince1970))-\(UUID().uuidString)"
-        let final = directory.appendingPathComponent(name+".cs2")
-        let partial = directory.appendingPathComponent(name+".part")
-        let output = try privateFile(partial)
-        defer { try? output.close(); try? fm.removeItem(at:partial) }
-        let nonce = Data(UUID().uuidString.utf8)
-        try output.write(contentsOf:nonce)
-        var index = 0, done:Int64 = 0
-        func frame(_ data: Data) throws {
-            guard data.count <= 32*1024*1024, let box = try AES.GCM.seal(data,using:key,authenticating:nonce+Data(String(index).utf8)).combined else { throw Issue("备份分块过大。") }
-            var n = UInt32(box.count).bigEndian
-            try output.write(contentsOf:withUnsafeBytes(of:&n) { Data($0) })
-            try output.write(contentsOf:box); index += 1
-        }
-        try frame(JSONEncoder().encode(files.map{ Entry(name:$0.name,size:$0.tag.size) }))
-        var percent = -1
-        for file in files {
-            try Task.checkCancellation()
-            let input = try file.tag.reader(file.url); defer { try? input.close() }
-            var left = file.tag.size
-            while left > 0 {
-                try Task.checkCancellation()
-                let amount = min(Int(left),Self.block)
-                guard let data = try input.read(upToCount:amount),data.count == amount else { throw Issue("备份期间会话已改变。") }
-                try frame(data); done += Int64(amount); left -= Int64(amount)
-                let next = Int(Double(done)*100/Double(max(1,total)))
-                if next != percent { percent = next; progress(Double(next)/125) }
-            }
-        }
-        try output.synchronize(); try output.close()
-        try idle()
-        _ = try verify(partial,key:key) { progress(0.8 + $0*0.2) }
-        try Task.checkCancellation(); try idle()
-        guard try catalog() == files else { throw Issue("历史文件在备份期间发生变化。请退出客户端后重试。") }
-        try fm.moveItem(at:partial,to:final)
-        let previous = try list().filter{$0 != final}
-        for old in previous.dropFirst(2) { try? fm.removeItem(at:old) }
-        return final
-    }
     func verify(_ path:URL,key:SymmetricKey,progress:(Double)->Void) throws -> Int {
         guard path.deletingLastPathComponent().path == directory.path else { throw Issue("备份位置异常。") }
+        if path.pathExtension == "cs3" { return try verifySnapshot(path,key:key,progress:progress) }
         let info = try FileTag(path), input = try info.reader(path); defer { try? input.close() }
         let bad = Issue("备份校验未通过。请保留原件，检查其他备份。")
         guard let nonce = try input.read(upToCount:36),nonce.count == 36 else { throw bad }

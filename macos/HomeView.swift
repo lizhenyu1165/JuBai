@@ -264,7 +264,7 @@ struct HomeView: View {
     }
     @ViewBuilder var backups:some View {
         HStack {
-            Text("加密备份").heading();Spacer()
+            Text("压缩增量备份").heading();Spacer()
             Button("在 Finder 中显示") { NSWorkspace.shared.open(d.engine.history.directory) }.buttonStyle(.link).disabled(d.backups.isEmpty)
             Button("立即备份") { d.execute(.backup) }.buttonStyle(ActionStyle())
         }
@@ -275,11 +275,12 @@ struct HomeView: View {
                 let date = Double(url.lastPathComponent.split(separator:"-").dropFirst().first ?? "") ?? 0
                 Text(Date(timeIntervalSince1970:date).formatted(date:.abbreviated,time:.standard))
                 Spacer()
-                if !d.mock,let size = try? FileTag(url).size { Text(ByteCountFormatter.string(fromByteCount:size,countStyle:.file)).small() }
+                if url.pathExtension == "cs3" { Text("增量 · 已加密").small() }
+                else if !d.mock,let size = try? FileTag(url).size { Text(ByteCountFormatter.string(fromByteCount:size,countStyle:.file)).small() }
                 Button("校验") { d.execute(.check(url)) }.buttonStyle(ActionStyle(fill:mint,text:jade))
             }.card(14)
         }
-        Text("保留最近三份。校验会检查全部加密分块，不向历史库写入数据。原会话是否可见由账号与工作区权限决定。").small().lineSpacing(4).fixedSize(horizontal:false,vertical:true)
+        Text("保留最近三次变化，旧版备份另存。请完整保留备份目录和钥匙串。点「校验」可检查全部共享分块。").small().lineSpacing(4).fixedSize(horizontal:false,vertical:true)
     }
     func option(_ text:String,_ key:WritableKeyPath<Options,Bool>) -> some View {
         HStack {
@@ -325,7 +326,7 @@ struct HomeView: View {
           VStack(alignment:.leading,spacing:11) {
             Text("桌面版 · " + d.desktopState.status + "     命令行 · " + d.terminalStatus).small()
             Text(d.pair?.status ?? "正在检查").fontWeight(.medium).fixedSize(horizontal:false,vertical:true)
-            Text("橘白 2.3.0 · 桌面版状态来自 macOS，窗口账号请在头像处确认。").small().fixedSize(horizontal:false,vertical:true)
+            Text("橘白 2.4.0 · 桌面版状态来自 macOS，窗口账号请在头像处确认。").small().fixedSize(horizontal:false,vertical:true)
             if let pair = d.pair, pair.conflict {
                 let first = pair.primary.current?.mask ?? "未确认"
                 let second = pair.bundled.current?.mask ?? "未确认"

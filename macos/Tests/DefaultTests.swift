@@ -96,12 +96,14 @@ extension Tests {
         check(catalog.count == 8 && !catalog.contains(where:{$0.name == "auth.json" || $0.name.hasSuffix(".log")}),"备份仅选会话、索引和数据库及 WAL")
         let key = SymmetricKey(size:.bits256)
         let archive = try history.write(key:key,idle:{},progress:{_ in})
-        check(try history.verify(archive,key:key,progress:{_ in}) == catalog.count,"全量备份逐块校验")
+        check(try history.verify(archive,key:key,progress:{_ in}) == catalog.count,"增量备份逐块校验")
         var encrypted = try Data(contentsOf:archive)
         check(encrypted.range(of:text) == nil && encrypted.range(of:a) == nil,"备份无明文或登录文件")
         encrypted[encrypted.count-1] ^= 1
         try encrypted.write(to:archive)
         check((try? history.verify(archive,key:key,progress:{_ in})) == nil,"加密块损坏拦截")
+        encrypted[encrypted.count-1] ^= 1
+        try encrypted.write(to:archive)
         let link = home.appendingPathComponent("sessions/link.jsonl")
         try fm.createSymbolicLink(at:link,withDestinationURL:file)
         check((try? history.catalog()) == nil,"会话中的符号链接拒绝归档")
@@ -112,8 +114,27 @@ extension Tests {
         })
         check(bad == nil && mutated,"历史在备份时更新则停止")
         try text.write(to:session)
-        for _ in 0..<4 { _ = try history.write(key:key,idle:{},progress:{_ in}) }
-        check(try history.list().count == 3,"仅保留三份 2.0 备份")
+        let large = Data(repeating:65,count:HistoryStore.block)
+        try large.write(to:session)
+        let initial = try history.write(key:key,idle:{},progress:{_ in})
+        let same = try history.write(key:key,idle:{},progress:{_ in})
+        check(initial == same,"未变时不创建重复快照")
+        let before = try fm.contentsOfDirectory(at:history.chunks,includingPropertiesForKeys:nil)
+        check(try before.count == 2 && (before.map { try FileTag($0).size }.reduce(0,+)) < 100000,"相同块只存一份，大块压缩后加密")
+        for i in 1...4 {
+            try (large + Data(repeating:66,count:i)).write(to:session)
+            _ = try history.write(key:key,idle:{},progress:{_ in})
+        }
+        let kept = try fm.contentsOfDirectory(at:history.chunks,includingPropertiesForKeys:nil)
+        check(kept.count == 5 && Set(before).isSubset(of:Set(kept)),"追加只写变化块，旧快照共享块可用")
+        for snap in try history.list() { check(try history.verify(snap,key:key,progress:{_ in}) == 8,"轮换后完整校验") }
+        let chunk = before[0]
+        let intact = try Data(contentsOf:chunk)
+        try Data([0]).write(to:chunk)
+        check((try? history.verify(history.list()[0],key:key,progress:{_ in})) == nil,"拒绝被篡改的共享分块")
+        try intact.write(to:chunk)
+        check((try? HistoryStore.checkSpace(10)) == nil && HistoryStore.diskFull(NSError(domain:NSPOSIXErrorDomain,code:Int(ENOSPC))),"低空间预检和写满磁盘明确提示")
+        check(try history.list().count == 3,"仅保留三份增量快照")
         let originalHistory = try history.catalog()
         func identity() throws ->String {
             let value = try Cache.read(file)

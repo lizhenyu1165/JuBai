@@ -91,7 +91,7 @@ final class Bridge {
         }
     }
     func start() async throws {
-        let response = try await call("initialize",["clientInfo":["name":"codex_switch_mac","title":"橘白","version":"2.3.0"],"capabilities":["experimentalApi":true]])
+        let response = try await call("initialize",["clientInfo":["name":"codex_switch_mac","title":"橘白","version":"2.4.0"],"capabilities":["experimentalApi":true]])
         resolvedHome = response["codexHome"] as? String
         try send(["method":"initialized"])
     }

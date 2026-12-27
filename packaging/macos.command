@@ -15,8 +15,8 @@ app="$scratch/disk/橘白.app"
 zsh macos/build.command "$app"
 cp LICENSE "$scratch/disk/LICENSE.txt"
 ln -s /Applications "$scratch/disk/Applications"
-dmg="$PWD/dist/JuBai-2.3.0-macOS-arm64.dmg"
-hdiutil create -volname '橘白 2.3.0' -srcfolder "$scratch/disk" -fs HFS+ -format UDZO -ov "$dmg"
+dmg="$PWD/dist/JuBai-2.4.0-macOS-arm64.dmg"
+hdiutil create -volname '橘白 2.4.0' -srcfolder "$scratch/disk" -fs HFS+ -format UDZO -ov "$dmg"
 hdiutil verify "$dmg"
 hdiutil attach -readonly -nobrowse -mountpoint "$scratch/mount" "$dmg"
 {
@@ -24,7 +24,7 @@ hdiutil attach -readonly -nobrowse -mountpoint "$scratch/mount" "$dmg"
     ditto "$scratch/mount/橘白.app" "$scratch/copied.app"
     codesign --verify --deep --strict --verbose=2 "$scratch/copied.app"
     [[ "$(lipo -archs "$scratch/copied.app/Contents/MacOS/CodexSwitchMac")" == arm64 ]]
-    [[ "$(plutil -extract CFBundleShortVersionString raw "$scratch/copied.app/Contents/Info.plist")" == 2.3.0 ]]
+    [[ "$(plutil -extract CFBundleShortVersionString raw "$scratch/copied.app/Contents/Info.plist")" == 2.4.0 ]]
     echo 'PASS mounted DMG, copied bundle signature, version and arm64 architecture'
 } always {
     hdiutil detach "$scratch/mount"

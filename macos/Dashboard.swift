@@ -202,7 +202,7 @@ enum Job {
             Task { @MainActor in
                 guard let self,self.busy,!self.committing else { return }
                 self.progress = 0.12 + 0.78*value
-                self.phase = "正在校验会话备份  \(Int(value*100))%"
+                self.phase = "正在处理增量备份  \(Int(value*100))%"
             }
         }
         var next = options
@@ -226,7 +226,7 @@ enum Job {
         case .backup:
             phase = "正在整理会话文件"
             try await engine.backup(update)
-            say("已创建加密备份并完成逐块校验。")
+            say("加密增量备份已就绪，新增分块已校验。")
         case .check(let url):
             let count = try await engine.inspectBackup(url,update)
             say("校验通过，共 \(count) 个文件。")
@@ -241,6 +241,7 @@ enum Job {
                 }
                 phase = "正在核对本机登录"
                 _ = try await engine.checked(active.id,file:!isNative)
+                try engine.history.preflight()
                 try await cycle.prepare { self.phase = $0 }
                 phase = "核对源账号及历史目录"
                 try await engine.change(from:active.id,to:id,canUpdateSaved:active.saved,progress:update) {
